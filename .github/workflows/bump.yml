@@ -1,0 +1,48 @@
+name: Update Homebrew formula
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (for example v0.4.1). Leave blank for the latest stable release.'
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bump.yml
+      - scripts/bump.sh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-formula
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Generate formula
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: ./scripts/bump.sh "$RELEASE_TAG"
+
+      - name: Commit and push formula
+        run: |
+          if [[ ! -f Formula/kswap.rb ]]; then
+            exit 0
+          fi
+          git add -- Formula/kswap.rb
+          if git diff --cached --quiet -- Formula/kswap.rb; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update kswap formula'
+          git push origin "HEAD:$GITHUB_REF"
