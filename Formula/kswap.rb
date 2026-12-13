@@ -3,6 +3,7 @@ class Kswap < Formula
   homepage "https://github.com/optical4eye/kswap"
   version "0.4.1"
   license any_of: ["MIT", "Apache-2.0"]
+  revision 1
 
   on_macos do
     on_arm do
@@ -35,6 +36,7 @@ class Kswap < Formula
 
   def install
     bin.install "kswap"
+    generate_completions_from_executable(bin/"kswap", "completion")
     pkgshare.install "LICENSE", "LICENSE-APACHE"
   end
 

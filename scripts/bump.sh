@@ -35,12 +35,18 @@ macos_intel=$(checksum macos-x86_64)
 linux_arm=$(checksum linux-aarch64)
 linux_intel=$(checksum linux-x86_64)
 
+# Existing 0.4.1 installations need an upgrade to receive completions.
+revision=""
+if [[ "$tag" == v0.4.1 ]]; then
+  revision=$'\n  revision 1'
+fi
+
 cat > "$tmp/kswap.rb" <<FORMULA
 class Kswap < Formula
   desc "Switch Kubernetes contexts in isolated shell sessions"
   homepage "https://github.com/$repo"
   version "${tag#v}"
-  license any_of: ["MIT", "Apache-2.0"]
+  license any_of: ["MIT", "Apache-2.0"]${revision}
 
   on_macos do
     on_arm do
@@ -73,6 +79,7 @@ class Kswap < Formula
 
   def install
     bin.install "kswap"
+    generate_completions_from_executable(bin/"kswap", "completion")
     pkgshare.install "LICENSE", "LICENSE-APACHE"
   end
 
